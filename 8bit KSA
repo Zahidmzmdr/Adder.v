@@ -1,0 +1,56 @@
+
+module kogge_stone_4bit (
+    input  [3:0] A,
+    input  [3:0] B,
+    input        Cin,
+    output [3:0] Sum,
+    output       Cout
+);
+
+    wire [3:0] P, G;
+
+    // Stage 1
+    wire [3:0] G1, P1;
+
+    // Stage 2
+    wire [3:0] G2, P2;
+
+    // Initial propagate and generate
+    assign P = A ^ B;
+    assign G = A & B;
+
+    // Stage 1: Distance = 1
+    assign G1[0] = G[0] | (P[0] & Cin);
+    assign P1[0] = P[0];
+
+    assign G1[1] = G[1] | (P[1] & G[0]);
+    assign P1[1] = P[1] & P[0];
+
+    assign G1[2] = G[2] | (P[2] & G[1]);
+    assign P1[2] = P[2] & P[1];
+
+    assign G1[3] = G[3] | (P[3] & G[2]);
+    assign P1[3] = P[3] & P[2];
+
+    // Stage 2: Distance = 2
+    assign G2[0] = G1[0];
+    assign P2[0] = P1[0];
+
+    assign G2[1] = G1[1];
+    assign P2[1] = P1[1];
+
+    assign G2[2] = G1[2] | (P1[2] & G1[0]);
+    assign P2[2] = P1[2] & P1[0];
+
+    assign G2[3] = G1[3] | (P1[3] & G1[1]);
+    assign P2[3] = P1[3] & P1[1];
+
+    // Final sum
+    assign Sum[0] = P[0] ^ Cin;
+    assign Sum[1] = P[1] ^ G1[0];
+    assign Sum[2] = P[2] ^ G1[1];
+    assign Sum[3] = P[3] ^ G2[1];
+
+    assign Cout = G2[3];
+
+endmodule
